@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة تقصير الروابط</title>
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card-bg: #1a1a2e;
+            --primary: #6c5ce7;
+            --primary-hover: #7f6ff0;
+            --accent: #00d2d3;
+            --text: #e0e0e0;
+            --text-secondary: #a0a0b8;
+            --border: #2a2a40;
+            --input-bg: #12121f;
+            --success: #00d2a0;
+            --danger: #ff6b6b;
+            --warning: #ffa502;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 210, 211, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.015) 0%, transparent 70%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text);
+            direction: rtl;
+        }
+
+        /* جسيمات الخلفية */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--primary);
+            opacity: 0.15;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.2;
+            }
+            90% {
+                opacity: 0.1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 35px;
+            box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        /* شعار */
+        .logo-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), #a29bfe);
+            border-radius: 18px;
+            font-size: 28px;
+            color: #fff;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 24px rgba(108, 92, 231, 0.35);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,
+            100% {
+                box-shadow: 0 8px 24px rgba(108, 92, 231, 0.35);
+            }
+            50% {
+                box-shadow: 0 12px 36px rgba(108, 92, 231, 0.55);
+            }
+        }
+        .logo-section h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #c0c0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .logo-section p {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            margin-top: 4px;
+        }
+
+        /* نموذج الإدخال */
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #c0c0d8;
+            letter-spacing: 0.3px;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+        .input-wrapper .icon {
+            position: absolute;
+            right: 14px;
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+        .input-wrapper:focus-within .icon {
+            color: var(--primary);
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 15px 45px 15px 15px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1em;
+            font-family: inherit;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+        }
+        .input-wrapper input::placeholder {
+            color: #555;
+            font-size: 0.9em;
+        }
+        .input-wrapper .paste-btn {
+            position: absolute;
+            left: 8px;
+            background: var(--border);
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-family: inherit;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .input-wrapper .paste-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* زر التقصير */
+        .btn-shorten {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), #5a4bd1);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);
+        }
+        .btn-shorten:hover {
+            background: linear-gradient(135deg, var(--primary-hover), #6c5ce7);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.45);
+        }
+        .btn-shorten:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 14px rgba(108, 92, 231, 0.3);
+            transition: 0.1s;
+        }
+        .btn-shorten:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-shorten .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .btn-shorten.loading .spinner {
+            display: inline-block;
+        }
+        .btn-shorten.loading .btn-text {
+            display: none;
+        }
+
+        /* رسالة الخطأ */
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85em;
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .error-msg.show {
+            display: flex;
+        }
+
+        /* نتيجة التقصير */
+        .result-section {
+            display: none;
+            margin-top: 22px;
+            padding: 18px;
+            background: rgba(0, 210, 160, 0.06);
+            border: 1px solid rgba(0, 210, 160, 0.2);
+            border-radius: var(--radius-sm);
+            animation: fadeSlideIn 0.4s ease-out;
+        }
+        .result-section.show {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .result-section .label {
+            font-size: 0.8em;
+            color: var(--success);
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .result-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--input-bg);
+            border-radius: 8px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+        }
+        .result-row .short-url {
+            flex: 1;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1em;
+            direction: ltr;
+            text-align: left;
+            word-break: break-all;
+            letter-spacing: 0.3px;
+        }
+        .btn-copy {
+            background: var(--success);
+            border: none;
+            color: #000;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: inherit;
+            font-size: 0.85em;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .btn-copy:hover {
+            background: #00e6b0;
+            transform: scale(1.04);
+        }
+        .btn-copy.copied {
+            background: #555;
+            color: #fff;
+        }
+        .btn-open {
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            padding: 9px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85em;
+            transition: var(--transition);
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-open:hover {
+            background: var(--primary-hover);
+        }
+
+        /* قسم الروابط المختصرة */
+        .history-section {
+            margin-top: 30px;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .history-header h3 {
+            font-size: 1.1em;
+            color: #d0d0e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .history-header h3 .count-badge {
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.7em;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .btn-clear {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8em;
+            transition: var(--transition);
+        }
+        .btn-clear:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+        .no-links {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 25px;
+            font-size: 0.9em;
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+        .no-links.show {
+            display: block;
+        }
+        .links-list {
+            list-style: none;
+            max-height: 320px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        .links-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .links-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .links-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+        .link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            transition: var(--transition);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .link-item:hover {
+            border-color: #444;
+            background: #18182a;
+        }
+        .link-item .info {
+            flex: 1;
+            min-width: 150px;
+        }
+        .link-item .info .short {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.9em;
+            direction: ltr;
+            text-align: left;
+            word-break: break-all;
+        }
+        .link-item .info .original {
+            color: var(--text-secondary);
+            font-size: 0.75em;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 280px;
+            direction: ltr;
+            text-align: left;
+        }
+        .link-item .actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .link-item .actions button {
+            background: var(--border);
+            border: none;
+            color: #ccc;
+            padding: 7px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78em;
+            font-family: inherit;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .link-item .actions button:hover {
+            background: #444;
+            color: #fff;
+        }
+        .link-item .actions button.delete-btn:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* إشعار Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #222;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9em;
+            font-family: inherit;
+            z-index: 999;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #444;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .toast.error {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px 18px;
+                border-radius: 18px;
+            }
+            .logo-section h1 {
+                font-size: 1.4em;
+            }
+            .input-wrapper input {
+                padding: 12px 38px 12px 12px;
+                font-size: 0.9em;
+            }
+            .btn-shorten {
+                padding: 14px;
+                font-size: 1em;
+            }
+            .link-item .info .original {
+                max-width: 180px;
+            }
+            .result-row {
+                flex-wrap: wrap;
+            }
+            .result-row .short-url {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- جسيمات متحركة -->
+    <div class="particles" id="particles"></div>
+
+    <!-- الحاوية الرئيسية -->
+    <div class="container">
+        <!-- الشعار -->
+        <div class="logo-section">
+            <div class="logo-icon">🔗</div>
+            <h1>مُختصر الروابط</h1>
+            <p>أداة سريعة ومجانية لتقصير الروابط الطويلة</p>
+        </div>
+
+        <!-- حقل الإدخال -->
+        <div class="input-group">
+            <label for="urlInput">أدخل الرابط الطويل</label>
+            <div class="input-wrapper">
+                <span class="icon">🌐</span>
+                <input
+                type="url"
+                id="urlInput"
+                placeholder="https://example.com/very-long-url..."
+                autocomplete="off"
+                dir="ltr"
+                >
+                <button class="paste-btn" id="pasteBtn" title="لصق من الحافظة">📋 لصق</button>
+            </div>
+            <div class="error-msg" id="errorMsg">
+                <span>⚠️</span> <span id="errorText"></span>
+            </div>
+        </div>
+
+        <!-- زر التقصير -->
+        <button class="btn-shorten" id="shortenBtn">
+            <span class="btn-text">✂️ اختصر الرابط</span>
+            <span class="spinner"></span>
+        </button>
+
+        <!-- نتيجة التقصير -->
+        <div class="result-section" id="resultSection">
+            <div class="label">✅ تم إنشاء الرابط المختصر بنجاح</div>
+            <div class="result-row">
+                <span class="short-url" id="shortUrlDisplay"></span>
+                <button class="btn-copy" id="copyBtn">📋 نسخ</button>
+                <a class="btn-open" id="openBtn" href="#" target="_blank" rel="noopener">↗️ فتح</a>
+            </div>
+        </div>
+
+        <!-- سجل الروابط -->
+        <div class="history-section">
+            <div class="history-header">
+                <h3>📚 الروابط المختصرة <span class="count-badge" id="countBadge">0</span></h3>
+                <button class="btn-clear" id="clearBtn">🗑️ مسح الكل</button>
+            </div>
+            <div class="no-links" id="noLinks">لا توجد روابط مختصرة بعد. ابدأ باختصار أول رابط! 🚀</div>
+            <ul class="links-list" id="linksList"></ul>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            // ============ العناصر ============
+            const urlInput = document.getElementById('urlInput');
+            const shortenBtn = document.getElementById('shortenBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            const errorText = document.getElementById('errorText');
+            const resultSection = document.getElementById('resultSection');
+            const shortUrlDisplay = document.getElementById('shortUrlDisplay');
+            const copyBtn = document.getElementById('copyBtn');
+            const openBtn = document.getElementById('openBtn');
+            const linksList = document.getElementById('linksList');
+            const noLinks = document.getElementById('noLinks');
+            const countBadge = document.getElementById('countBadge');
+            const clearBtn = document.getElementById('clearBtn');
+            const pasteBtn = document.getElementById('pasteBtn');
+            const toast = document.getElementById('toast');
+
+            // ============ قاعدة البيانات المحلية ============
+            const STORAGE_KEY = 'url_shortener_links';
+            let linksMap = {}; // { shortCode: originalUrl }
+
+            function loadLinks() {
+                try {
+                    const data = localStorage.getItem(STORAGE_KEY);
+                    linksMap = data ? JSON.parse(data) : {};
+                } catch (e) {
+                    linksMap = {};
+                }
+            }
+
+            function saveLinks() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(linksMap));
+                } catch (e) {
+                    showToast('⚠️ سعة التخزين ممتلئة، احذف بعض الروابط.', 'error');
+                }
+            }
+
+            // ============ توليد كود قصير ============
+            function generateShortCode(length = 6) {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let code = '';
+                const array = new Uint8Array(length);
+                crypto.getRandomValues(array);
+                for (let i = 0; i < length; i++) {
+                    code += chars[array[i] % chars.length];
+                }
+                // تجنب التكرار
+                if (linksMap[code]) {
+                    return generateShortCode(length);
+                }
+                return code;
+            }
+
+            // ============ إنشاء الرابط المختصر الكامل ============
+            function getFullShortUrl(code) {
+                const base = window.location.origin + window.location.pathname;
+                return base + '?r=' + code;
+            }
+
+            // ============ التحقق من صحة الرابط ============
+            function isValidUrl(string) {
+                try {
+                    const url = new URL(string);
+                    return url.protocol === 'http:' || url.protocol === 'https:';
+                } catch {
+                    return false;
+                }
+            }
+
+            // ============ عرض الخطأ ============
+            function hideError() {
+                errorMsg.classList.remove('show');
+            }
+
+            function showError(message) {
+                errorText.textContent = message;
+                errorMsg.classList.add('show');
+            }
+
+            // ============ Toast ============
+            let toastTimer;
+
+            function showToast(message, type = 'success') {
+                clearTimeout(toastTimer);
+                toast.textContent = message;
+                toast.className = 'toast ' + type + ' show';
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2200);
+            }
+
+            // ============ اختصار الرابط ============
+            function shortenUrl() {
+                hideError();
+                resultSection.classList.remove('show');
+
+                const url = urlInput.value.trim();
+
+                if (!url) {
+                    showError('الرجاء إدخال رابط.');
+                    urlInput.focus();
+                    return;
+                }
+                if (!isValidUrl(url)) {
+                    showError('الرابط غير صالح. تأكد من أنه يبدأ بـ http:// أو https://');
+                    urlInput.focus();
+                    return;
+                }
+
+                // تأثير التحميل
+                shortenBtn.classList.add('loading');
+                shortenBtn.disabled = true;
+
+                // محاكاة تأخير بسيط للتجربة
+                setTimeout(() => {
+                    const code = generateShortCode();
+                    linksMap[code] = url;
+                    saveLinks();
+
+                    const shortUrl = getFullShortUrl(code);
+                    shortUrlDisplay.textContent = shortUrl;
+                    openBtn.href = shortUrl;
+                    resultSection.classList.add('show');
+                    urlInput.value = '';
+
+                    shortenBtn.classList.remove('loading');
+                    shortenBtn.disabled = false;
+
+                    renderLinksList();
+                    showToast('🎉 تم اختصار الرابط بنجاح!', 'success');
+
+                    // حفظ الكود في الرابط للتاريخ
+                    updateHistoryFromUrl();
+                }, 400);
+            }
+
+            // ============ نسخ الرابط ============
+            function copyToClipboard() {
+                const text = shortUrlDisplay.textContent;
+                if (!text) return;
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        copyBtn.textContent = '✅ تم النسخ';
+                        copyBtn.classList.add('copied');
+                        showToast('📋 تم نسخ الرابط المختصر!', 'success');
+                        setTimeout(() => {
+                            copyBtn.textContent = '📋 نسخ';
+                            copyBtn.classList.remove('copied');
+                        }, 2000);
+                    }).catch(() => {
+                        fallbackCopy(text);
+                    });
+                } else {
+                    fallbackCopy(text);
+                }
+            }
+
+            function fallbackCopy(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    copyBtn.textContent = '✅ تم النسخ';
+                    copyBtn.classList.add('copied');
+                    showToast('📋 تم نسخ الرابط المختصر!', 'success');
+                    setTimeout(() => {
+                        copyBtn.textContent = '📋 نسخ';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                } catch {
+                    showToast('❌ فشل النسخ، حاول يدويًا.', 'error');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            // ============ عرض قائمة الروابط ============
+            function renderLinksList() {
+                const entries = Object.entries(linksMap);
+                countBadge.textContent = entries.length;
+
+                if (entries.length === 0) {
+                    noLinks.classList.add('show');
+                    linksList.innerHTML = '';
+                    return;
+                }
+
+                noLinks.classList.remove('show');
+                // ترتيب عكسي (الأحدث أولاً)
+                entries.reverse();
+
+                linksList.innerHTML = entries.map(([code, originalUrl]) => {
+                    const shortUrl = getFullShortUrl(code);
+                    const truncatedOriginal = originalUrl.length > 50 ?
+                        originalUrl.substring(0, 50) + '...' :
+                        originalUrl;
+                    return `
+                                <li class="link-item" data-code="${code}">
+                                    <div class="info">
+                                        <div class="short">🔗 ${shortUrl}</div>
+                                        <div class="original" title="${originalUrl}">${escapeHtml(truncatedOriginal)}</div>
+                                    </div>
+                                    <div class="actions">
+                                        <button class="copy-link-btn" data-url="${escapeHtml(shortUrl)}">📋 نسخ</button>
+                                        <a href="${escapeHtml(shortUrl)}" target="_blank" rel="noopener" class="btn-open" style="text-decoration:none;">↗️</a>
+                                        <button class="delete-btn" data-code="${code}">🗑️</button>
+                                    </div>
+                                </li>
+                            `;
+                }).join('');
+
+                // ربط الأحداث
+                linksList.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const code = this.dataset.code;
+                        deleteLink(code);
+                    });
+                });
+                linksList.querySelectorAll('.copy-link-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const url = this.dataset.url;
+                        copyLinkFromHistory(url, this);
+                    });
+                });
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function deleteLink(code) {
+                if (confirm('هل أنت متأكد من حذف هذا الرابط المختصر؟')) {
+                    delete linksMap[code];
+                    saveLinks();
+                    renderLinksList();
+                    // إخفاء نتيجة إذا كانت معروضة لنفس الكود
+                    const currentDisplayed = shortUrlDisplay.textContent;
+                    if (currentDisplayed && currentDisplayed.includes('?r=' + code)) {
+                        resultSection.classList.remove('show');
+                    }
+                    showToast('🗑️ تم حذف الرابط.', 'success');
+                }
+            }
+
+            function copyLinkFromHistory(url, btn) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(() => {
+                        const original = btn.textContent;
+                        btn.textContent = '✅';
+                        showToast('📋 تم النسخ!', 'success');
+                        setTimeout(() => { btn.textContent = original; }, 1500);
+                    }).catch(() => {
+                        fallbackCopyHistory(url, btn);
+                    });
+                } else {
+                    fallbackCopyHistory(url, btn);
+                }
+            }
+
+            function fallbackCopyHistory(url, btn) {
+                const textarea = document.createElement('textarea');
+                textarea.value = url;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    const original = btn.textContent;
+                    btn.textContent = '✅';
+                    showToast('📋 تم النسخ!', 'success');
+                    setTimeout(() => { btn.textContent = original; }, 1500);
+                } catch {
+                    showToast('❌ فشل النسخ.', 'error');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            function clearAllLinks() {
+                if (Object.keys(linksMap).length === 0) return;
+                if (confirm('هل أنت متأكد من مسح جميع الروابط المختصرة؟ لا يمكن التراجع.')) {
+                    linksMap = {};
+                    saveLinks();
+                    renderLinksList();
+                    resultSection.classList.remove('show');
+                    showToast('🗑️ تم مسح جميع الروابط.', 'success');
+                }
+            }
+
+            // ============ لصق من الحافظة ============
+            async function pasteFromClipboard() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && isValidUrl(text.trim())) {
+                        urlInput.value = text.trim();
+                        hideError();
+                        showToast('📋 تم لصق الرابط من الحافظة!', 'success');
+                    } else if (text) {
+                        urlInput.value = text.trim();
+                        hideError();
+                    }
+                } catch {
+                    showToast('❌ تعذر الوصول إلى الحافظة. تأكد من الأذونات.', 'error');
+                }
+            }
+
+            // ============ معالجة إعادة التوجيه ============
+            function handleRedirect() {
+                const params = new URLSearchParams(window.location.search);
+                const code = params.get('r');
+                if (code && linksMap[code]) {
+                    // إعادة توجيه مباشرة
+                    window.location.href = linksMap[code];
+                } else if (code && !linksMap[code]) {
+                    // الكود غير موجود - نظهر رسالة في الصفحة
+                    document.body.insertAdjacentHTML('afterbegin', `
+                            <div style="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;
+                                background:#ff6b6b;color:#fff;padding:14px 24px;border-radius:30px;font-family:'Tajawal',sans-serif;
+                                box-shadow:0 8px 30px rgba(255,107,107,0.5);text-align:center;">
+                                ⚠️ الرابط المختصر غير موجود أو تم حذفه.
+                            </div>
+                        `);
+                    setTimeout(() => {
+                        const el = document.querySelector('body > div[style]');
+                        if (el) el.remove();
+                    }, 4000);
+                }
+            }
+
+            // ============ جسيمات الخلفية ============
+            function createParticles() {
+                const container = document.getElementById('particles');
+                const count = 25;
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    const size = Math.random() * 6 + 2;
+                    particle.style.width = size + 'px';
+                    particle.style.height = size + 'px';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDuration = Math.random() * 15 + 8 + 's';
+                    particle.style.animationDelay = Math.random() * 10 + 's';
+                    particle.style.background = i % 3 === 0 ?
+                        'rgba(0,210,211,0.5)' :
+                        i % 3 === 1 ?
+                        'rgba(108,92,231,0.5)' :
+                        'rgba(255,255,255,0.3)';
+                    container.appendChild(particle);
+                }
+            }
+
+            // ============ الأحداث ============
+            shortenBtn.addEventListener('click', shortenUrl);
+            urlInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    shortenUrl();
+                }
+                hideError();
+            });
+            urlInput.addEventListener('input', hideError);
+            copyBtn.addEventListener('click', copyToClipboard);
+            clearBtn.addEventListener('click', clearAllLinks);
+            pasteBtn.addEventListener('click', pasteFromClipboard);
+
+            // ============ التهيئة ============
+            function init() {
+                loadLinks();
+                renderLinksList();
+                handleRedirect();
+                createParticles();
+                // تركيز على حقل الإدخال
+                setTimeout(() => urlInput.focus(), 300);
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
